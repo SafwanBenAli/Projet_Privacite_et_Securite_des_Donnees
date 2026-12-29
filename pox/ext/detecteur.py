@@ -1,6 +1,6 @@
 """Détecteur SDN : repère et bloque l'ARP spoofing et le DoS au niveau POX.
 
-Socle heuristique, sans apprentissage automatique (ajouté à l'étape suivante) :
+Socle heuristique, en temps réel dans le contrôleur :
 
   - ARP spoofing : on retient la première association IP -> MAC vue sur le
     réseau (celle des vraies machines). Si une réponse ARP annonce ensuite
@@ -19,6 +19,11 @@ attribue toujours le flood à sa vraie source, jamais au routeur qui le relaie.
 Dans les deux cas, on bloque la MAC fautive avec une règle OpenFlow « drop » :
 tout le filtrage passe par le contrôleur, comme le demande le sujet. Le reste
 du temps, le module se comporte comme un switch apprenant (L2).
+
+Le volet apprentissage automatique (comparaison arbre de décision / KNN / SVM)
+est traité hors ligne dans le dossier ml/ : il est entraîné sur de vraies
+mesures et l'arbre retenu est exporté en Python pur. On garde ici le contrôleur
+volontairement léger et rapide, pour que le blocage reste immédiat sous charge.
 """
 import time
 from collections import defaultdict, deque
@@ -30,7 +35,7 @@ log = core.getLogger()
 
 # --- Réglages de détection ---
 FENETRE = 5.0        # secondes : largeur de la fenêtre glissante pour le DoS
-SEUIL_DOS = 100      # paquets d'une même MAC vers une passerelle -> DoS
+SEUIL_DOS = 60       # paquets d'une même MAC vers une passerelle -> DoS
 BLOCAGE = 60         # secondes : durée de vie d'une règle de blocage
 PRIORITE_DROP = 60000
 PRIORITE_FLUX = of.OFP_DEFAULT_PRIORITY
@@ -82,7 +87,6 @@ class Detecteur(object):
         mac = str(a.hwsrc)
         if ip == "0.0.0.0":
             return None
-        # la première IP annoncée par une MAC est considérée comme la sienne
         self.ip_propre.setdefault(mac, ip)
         connue = self.ip_vers_mac.get(ip)
         if connue is None:
@@ -100,7 +104,6 @@ class Detecteur(object):
             return
         dst = str(paquet.dst)
         propre = self.ip_propre.get(dst)
-        # destinataire dont la propre IP n'est pas la destination finale : il relaie
         if propre is not None and str(ip.dstip) != propre:
             self.passerelles.add(dst)
 
@@ -109,10 +112,10 @@ class Detecteur(object):
         if paquet.find('ipv4') is None:
             return None
         if str(paquet.dst) not in self.passerelles:
-            return None                          # seul le trafic vers une passerelle compte
+            return None
         mac = str(paquet.src)
         if mac in self.passerelles:
-            return None                          # jamais la passerelle elle-même
+            return None
         maintenant = time.time()
         dates = self.flux_recents[mac]
         dates.append(maintenant)
@@ -134,8 +137,7 @@ class Detecteur(object):
             return                               # paquet illisible (bug ICMP de POX) : ignoré
         if paquet is None or not paquet.parsed:
             return
-        mac_src = str(paquet.src)
-        if mac_src in self.bloquees:
+        if str(paquet.src) in self.bloquees:
             return                               # déjà bloqué : la règle agit
 
         motif = self._apprendre_arp(paquet)

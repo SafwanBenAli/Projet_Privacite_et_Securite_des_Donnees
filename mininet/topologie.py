@@ -88,11 +88,13 @@ def demarrer():
     for hote in net.hosts:
         for intf in hote.intfNames():
             hote.cmd(f"ethtool -K {intf} tx off tso off gso off gro off")
+        # SYN cookies : le serveur encaisse un SYN flood sans saturer sa file
+        hote.cmd("sysctl -w net.ipv4.tcp_syncookies=1 >/dev/null 2>&1")
+        hote.cmd("sysctl -w net.core.somaxconn=1024 >/dev/null 2>&1")
     if not net.waitConnected(timeout=15):
         net.stop()
         raise RuntimeError(f"Les switchs ne joignent pas POX ({POX_IP}:{POX_PORT})")
-    net["web"].cmd("python3 -m http.server 80 --directory /app/www "
-                   ">/tmp/web.log 2>&1 &")
+    net["web"].cmd("python3 /app/www/serveur.py >/tmp/web.log 2>&1 &")
     # Attend que le serveur web réponde avant de rendre la main
     net["web"].cmd("curl -s -o /dev/null --retry 20 --retry-delay 1 "
                    "--retry-connrefused http://127.0.0.1/")
@@ -101,7 +103,7 @@ def demarrer():
 
 def arreter(net):
     """Arrête le serveur web et le réseau."""
-    net["web"].cmd("kill %python3")
+    net["web"].cmd("kill %python3 2>/dev/null")
     net.stop()
 
 

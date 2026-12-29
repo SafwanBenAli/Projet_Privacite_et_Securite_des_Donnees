@@ -5,6 +5,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       mininet openvswitch-switch \
       python3 python3-scapy \
+      python3-sklearn python3-pandas python3-numpy python3-joblib \
       iproute2 iputils-ping net-tools ethtool kmod procps \
       curl tcpdump hping3 iperf \
  && rm -rf /var/lib/apt/lists/*
