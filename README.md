@@ -42,6 +42,7 @@ make demo
 ```
 docker-compose.yml        Les deux conteneurs et leur réseau de contrôle
 Makefile                  Les commandes de lancement et de test
+demo.sh                   Démonstration avant/après
 pox/
   Dockerfile              Image du contrôleur POX
   ext/detecteur.py        Détecteur ARP spoofing et DoS, blocage OpenFlow
@@ -68,12 +69,12 @@ mininet/
 Le contrôleur POX agit en temps réel. Pour l'ARP spoofing, il retient la
 première association entre une adresse IP et une adresse MAC, puis bloque toute
 annonce qui contredit cette association. Pour le déni de service, il compte les
-paquets montant vers une passerelle par adresse source et bloque une source au
-delà d'un seuil, sans jamais bloquer le routeur qui relaie le trafic. Le
+demandes envoyées vers une passerelle par adresse source et bloque une source au
+delà d'un seuil, sans compter les réponses du serveur ni le routeur qui relaie. Le
 blocage se fait par une règle OpenFlow qui jette les paquets de la source
 fautive.
 
 Le volet d'apprentissage automatique est hors ligne. Il collecte de vraies
 mesures (`make test_ml`), compare les trois modèles et exporte l'arbre de
 décision retenu. Le choix a été fait de garder l'heuristique seule dans le
-contrôleur, pour un blocage immédiat et fiable.
+contrôleur, pour qu'il reste léger et que chaque blocage soit explicable.

@@ -38,14 +38,8 @@ test_ml:         ## Collecte, entraîne et compare les trois modèles
 	docker compose exec -T mininet python3 /app/ml/entrainement.py
 
 demo:            ## Démonstration avant/après (mesures réelles des deux attaques)
-	@echo "============  DEMONSTRATION : SANS puis AVEC le detecteur  ============"
 	docker compose up -d --build --wait
-	docker compose restart pox >/dev/null && sleep 2
-	docker compose exec -T mininet python3 /app/mesures.py "SANS protection (commutateur simple)"
-	POX_APP=detecteur docker compose up -d --wait
-	docker compose restart pox >/dev/null && sleep 2
-	docker compose exec -T mininet python3 /app/mesures.py "AVEC protection (detecteur POX)"
-	@echo "======================================================================"
+	@bash demo.sh
 
 cli:             ## Lance la topologie et ouvre la console Mininet
 	docker compose exec mininet python3 /app/topologie.py

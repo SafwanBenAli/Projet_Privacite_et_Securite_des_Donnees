@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+mininet/ml/donnees.csv
+mininet/ml/modele_arbre.py
+mininet/pox_ext/

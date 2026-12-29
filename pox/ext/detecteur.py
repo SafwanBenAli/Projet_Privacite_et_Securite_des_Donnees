@@ -113,6 +113,11 @@ class Detecteur(object):
             return None
         if str(paquet.dst) not in self.passerelles:
             return None
+        # Une réponse TCP n'est pas une demande de connexion. Sans ce filtre, les
+        # SYN-ACK du serveur vers les sources usurpées feraient bloquer la victime.
+        tcp = paquet.find('tcp')
+        if tcp is not None and (tcp.ACK or not tcp.SYN):
+            return None
         mac = str(paquet.src)
         if mac in self.passerelles:
             return None
@@ -137,8 +142,11 @@ class Detecteur(object):
             return                               # paquet illisible (bug ICMP de POX) : ignoré
         if paquet is None or not paquet.parsed:
             return
-        if str(paquet.src) in self.bloquees:
-            return                               # déjà bloqué : la règle agit
+        debut = self.bloquees.get(paquet.src)
+        if debut is not None:
+            if time.time() - debut < BLOCAGE:
+                return                           # déjà bloqué : la règle agit
+            del self.bloquees[paquet.src]        # blocage expiré : on surveille à nouveau
 
         motif = self._apprendre_arp(paquet)
         if motif:

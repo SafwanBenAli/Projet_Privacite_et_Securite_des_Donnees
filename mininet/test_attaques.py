@@ -55,7 +55,7 @@ def main():
 
         # --- DoS : on compte les SYN reçus par le serveur --------------
         web = net["web"]
-        web.cmd("rm -f /tmp/syn.txt; "
+        web.cmd("rm -f /tmp/syn.pcap; "
                 "timeout 12 tcpdump -i web-eth0 -nn 'tcp[tcpflags] & tcp-syn != 0' "
                 "-w /tmp/syn.pcap >/dev/null 2>&1 &")
         time.sleep(1)

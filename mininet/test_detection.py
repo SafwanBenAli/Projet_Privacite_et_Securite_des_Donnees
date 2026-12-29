@@ -11,7 +11,7 @@ import time
 
 from mininet.log import setLogLevel
 
-from topologie import arreter, demarrer
+from topologie import MACHINES, arreter, demarrer
 
 MAC_ATTAQUANT = "00:00:00:00:02:66"
 MAC_PASSERELLE = "00:00:00:00:02:01"
@@ -71,17 +71,20 @@ def test_dos(net):
     net["attaquant"].cmd("bash /app/attaques/dos.sh 12 >/tmp/dos.log 2>&1 &")
     time.sleep(5)  # détection + blocage
 
-    # Mission du contrôleur : détecter et bloquer (déterministe, vérifié ici)
     verifier("Règle drop posée sur l'attaquant", regle_drop_presente(net, MAC_ATTAQUANT))
 
-    # Rétablissement du service : informatif (dépend de la vitesse du datapath,
-    # bien plus rapide avec le module noyau Open vSwitch qu'en mode utilisateur)
-    reussis = sum(
-        net["client1"].cmd(
-            f"curl -s -o /dev/null -m 3 -w '%{{http_code}}' http://{WEB}/").strip() == "200"
-        or bool(time.sleep(0.6))
-        for _ in range(8))
-    print(f"        (service rétabli : {reussis}/8 requêtes servies après blocage)")
+    # Le flood dure encore : les clients doivent garder l'accès au serveur
+    servies = 0
+    for _ in range(8):
+        code = net["client1"].cmd(f"curl -s -o /dev/null -m 2 -w '%{{http_code}}' "
+                                  f"http://{WEB}/").strip()
+        servies += code == "200"
+        time.sleep(0.3)
+    verifier("Pendant l'attaque : le serveur web répond", servies >= 7,
+             f"{servies}/8 requêtes servies")
+    victimes = [n for n, (_, _, mac) in MACHINES.items()
+                if mac != MAC_ATTAQUANT and regle_drop_presente(net, mac)]
+    verifier("Aucune machine légitime bloquée", not victimes, ", ".join(victimes))
     net["attaquant"].cmd("pkill -f dos.sh 2>/dev/null; kill %bash 2>/dev/null")
 
 
