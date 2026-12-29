@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test de l'étape 2 : la topologie du sujet fonctionne sans attaque."""
+"""Test de la topologie : elle fonctionne sans attaque."""
 import re
 import sys
 import time
@@ -50,7 +50,7 @@ def main():
     finally:
         arreter(net)
 
-    print("Étape 2 validée" if not echecs else f"{echecs} test(s) en échec")
+    print("Topologie validée" if not echecs else f"{echecs} test(s) en échec")
     return 1 if echecs else 0
 
 

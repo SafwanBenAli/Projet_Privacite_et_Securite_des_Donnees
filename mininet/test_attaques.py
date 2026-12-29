@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Test de l'étape 3 : les deux attaques produisent un effet mesurable.
+"""Test des attaques : les deux produisent un effet mesurable.
 
 Sans protection (POX ne fait encore que l'apprentissage L2), on vérifie :
   - ARP spoofing : le cache ARP du client pointe vers la MAC de l'attaquant ;
   - DoS : le serveur reçoit une rafale de SYN bien au-dessus du trafic normal.
-C'est le « avant » de la démo. L'étape 4 ajoutera la détection et le blocage.
+C'est le « avant » de la démo ; la détection et le blocage viennent ensuite.
 """
 import re
 import sys
@@ -75,7 +75,7 @@ def main():
     finally:
         arreter(net)
 
-    print("Étape 3 validée" if not echecs else f"{echecs} test(s) en échec")
+    print("Attaques validées" if not echecs else f"{echecs} test(s) en échec")
     return 1 if echecs else 0
 
 

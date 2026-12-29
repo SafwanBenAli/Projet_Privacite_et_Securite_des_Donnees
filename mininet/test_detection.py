@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Test de l'étape 4 : le détecteur POX repère et bloque chaque attaque.
+"""Test de la détection : le détecteur POX repère et bloque chaque attaque.
 
-Usage : test_etape4.py [arp|dos]
-Le Makefile redémarre POX avant chaque sous-test pour repartir d'un état propre.
+Usage : test_detection.py [arp|dos]
+Le Makefile redemarre POX avant chaque sous-test pour repartir d'un état propre.
 Le détecteur doit déjà tourner (POX_APP=detecteur).
 """
 import re

@@ -122,7 +122,7 @@ def main():
                  for ligne, vrai in zip(X.values, y)) / len(X)
     print(f"Accord arbre exporté vs scikit-learn : {accord:.3f}")
     ok = accord == 1.0 and vc["Arbre de décision"] >= 0.9
-    print("Étape 5 validée" if ok else "Critère non atteint")
+    print("Validation ML réussie" if ok else "Critère non atteint")
     return 0 if ok else 1
 
 
