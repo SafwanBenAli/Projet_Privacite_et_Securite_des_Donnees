@@ -9,6 +9,9 @@ test1:   ## Vérifie l'étape 1
 test2:   ## Vérifie l'étape 2 (topologie complète)
 	docker compose exec -T mininet python3 /app/test_etape2.py
 
+test3:   ## Vérifie l'étape 3 (les attaques, sans protection)
+	docker compose exec -T mininet python3 /app/test_etape3.py
+
 cli:     ## Lance la topologie et ouvre la console Mininet
 	docker compose exec mininet python3 /app/topologie.py
 
