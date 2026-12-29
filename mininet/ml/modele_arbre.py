@@ -7,8 +7,8 @@ classer(v) prend un dictionnaire de caractéristiques et renvoie
 
 
 def classer(v):
-    if v['taille_moy'] <= 56.05:
-        if v['ip_src_distinctes'] <= 91.0:
+    if v['taille_moy'] <= 56.0:
+        if v['ip_src_distinctes'] <= 125.0:
             if v['paquets'] <= 2.5:
                 return 0  # normal
             else:
