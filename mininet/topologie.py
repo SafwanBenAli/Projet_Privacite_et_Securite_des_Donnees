@@ -43,6 +43,13 @@ class Routeur(Node):
     def config(self, **params):
         resultat = super().config(**params)
         self.cmd("sysctl -w net.ipv4.ip_forward=1")
+        # rp_filter désactivé : sinon le routeur jette les paquets dont la
+        # source est usurpée (ex. le DoS --rand-source). On veut au contraire
+        # qu'ils atteignent la cible pour le scénario d'attaque.
+        self.cmd("sysctl -w net.ipv4.conf.all.rp_filter=0")
+        self.cmd("sysctl -w net.ipv4.conf.default.rp_filter=0")
+        for intf in self.intfNames():
+            self.cmd(f"sysctl -w net.ipv4.conf.{intf}.rp_filter=0")
         return resultat
 
 
