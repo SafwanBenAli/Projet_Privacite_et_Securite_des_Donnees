@@ -1,0 +1,49 @@
+# Environnement du projet : deux conteneurs sur un réseau de contrôle dédié.
+services:
+
+  pox:
+    build: ./pox
+    image: projet-sdn/pox
+    container_name: pox
+    hostname: pox
+    networks:
+      controle:
+        ipv4_address: 172.30.0.10
+    volumes:
+      # Nos modules POX : modifiables sans reconstruire l'image
+      - ./pox/ext:/opt/pox/ext
+    # Pour l'instant, un simple switch apprenant. Remplacé à l'étape 4.
+    command: ["log.level", "--INFO", "openflow.of_01", "--port=6633", "forwarding.l2_learning"]
+    healthcheck:
+      # 19E9 = 6633 en hexadécimal, 0A = état LISTEN
+      test: ["CMD-SHELL", "grep -q ':19E9 00000000:0000 0A' /proc/net/tcp"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  mininet:
+    build: ./mininet
+    image: projet-sdn/mininet
+    container_name: mininet
+    hostname: mininet
+    # Mininet crée des interfaces et des espaces de noms réseau
+    privileged: true
+    networks:
+      controle:
+        ipv4_address: 172.30.0.20
+    environment:
+      POX_IP: 172.30.0.10
+      POX_PORT: "6633"
+    volumes:
+      - ./mininet:/app
+      # Permet de charger le module noyau openvswitch de la VM
+      - /lib/modules:/lib/modules:ro
+    depends_on:
+      pox:
+        condition: service_healthy
+
+networks:
+  controle:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
