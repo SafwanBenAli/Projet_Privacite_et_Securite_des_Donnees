@@ -13,7 +13,8 @@ services:
       # Nos modules POX : modifiables sans reconstruire l'image
       - ./pox/ext:/opt/pox/ext
     # Pour l'instant, un simple switch apprenant. Remplacé à l'étape 4.
-    command: ["log.level", "--INFO", "openflow.of_01", "--port=6633", "forwarding.l2_learning"]
+    # POX_APP choisit le module : forwarding.l2_learning (avant) ou detecteur (apres)
+    command: log.level --INFO openflow.of_01 --port=6633 ${POX_APP:-forwarding.l2_learning}
     healthcheck:
       # 19E9 = 6633 en hexadécimal, 0A = état LISTEN
       test: ["CMD-SHELL", "grep -q ':19E9 00000000:0000 0A' /proc/net/tcp"]
